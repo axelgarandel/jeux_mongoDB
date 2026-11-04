@@ -1,123 +1,217 @@
-# verification si nombre + intervalle
-    # verification chiffre
-    # si chifre verif interval sinon return False
+import os
+import random
+from pymongo import MongoClient
+from database import db
 
-# reset terminal
+def main():
 
-
-# affichage header
-    # reset terminal
-    # header
-# afficher les choix
-    # choix 1 lancer le jeux
-    # choix 2 afficher le classement
-    # choix 3 quitté le jeux
+    while True:
+        afficher_menu()
+        choix = demander_choix_valide(1,3)
+        lancer_choix(choix)
 
 
-# demander le choix a l'utilisateur
-    # recuperer choix valid (1,3)
-    # si valide
-        # si choix = 1 lancer le jeu
-        # si choix = 2 afficher le classement
-        # si choix = 3 quitté le jeux
+def reset_consol():
+    os.system("clear")
 
 
-# si choix = 1
-    ## reset consol
-    # demander un nom
-    ## creer equipe
-    ## lancement de la partie (equipe)
-# si choix = 2 
-    ## reset consol
-    # print classement
-# si choix = 3
-    # quitté le jeux
+def afficher_menu():
+    reset_consol()
 
-# creer equipe
-    # équipe = []
-    # tant que taille équipe infférieur a 3
-        # afficher tout les persos + stats
-        ## recuperer choix valid (1, len (perso))     
-        # ajouter a la liste de l'équipe / perso[choix -1]
-        # afficher l'équipe
+    print("1. lancer une partie")
+    print("2. classement")
+    print("3. quitter")
 
 
-# lancement de la parti(equipe)
-    # wave = 0
-    # tant que joueur en vie
-        ## lancement wave
-    # game over
-    # reset équipe
-    # appuier sur entrer pour relancer le jeux
-
-# lancement de wave
-    ## reset consol
-    ## selectionner monstre random
-    ## affichage de monstre 
-    ## affichage joueur en vie
-    ## tant que monstre et joueur en vie
-            ## attaque joueur
-            ## attaque monstre
-            ## affichage etat du tour
-
-# selection des monstres random
-    # selectione monstres
-    # fait apparaitre le/les monstre selectionné
+def demander_choix_valide(min,max):
+    while True:
+        choix = input("choise : ")
+        
+        if verif_choix(choix,min,max) == True:
+            return (int(choix))
+        else:
+            print("tu t'es tromper")
 
 
-# affichage joueur
-    # recupere joueur selectionné
-    # si pv joueur superieur a 0
-        # affichage des joueur pv degats def
-# affichage monstre
-    # monstre selectioné
-    # affichage du ou des monstres pv degats def
+def verif_choix(choix,min,max):
+    
+    if not choix.isdigit():
+        return False
+    choix = int(choix)
+    
+    if min <= choix <= max:
+        return True
+    else:
+        return False
 
 
-# attaque joueur 
-    # recup degat joueur 
-    # selection du monstre
-    # enleve la vie au monstre
-# attaque monstre 
-    # recup degat monstre
-    # selection du joueur
-    # enelve la vie au joueur
+def lancer_choix(choix):
+    reset_consol()
+    
+    if choix == 1:
+        lancer_partie()
+    if choix == 2:
+        classement()
+    if choix == 3:
+        quitter()
 
 
-# affichage etat du tour
-    ## reset consol
-    ## affichage joueur
-    ## affichage monstre
+def lancer_partie():
+    equipe = creer_equipe()
+    Name = input("pseudo : ")
+    while equipe_en_vie(equipe):
+        lancer_wave(equipe)
 
 
-# joueur en vie 
-    # si pv équipe == 0
-        # return false
-    # else
-        # return true
-
-# lancer le jeux
-    # db connect
-    ## afficher le header
-    ## afficher les choix
-    ## demande des choix
-
-# lancer le jeux
-
+def creer_equipe():
+    print()
+    equipe = []
+    persos = recuperer_perso()
+    
+    while len(equipe) < 3:
+        afficher_selection_persos(persos)
+        choix = demander_choix_valide(1,len(persos))
+        equipe.append(persos[choix - 1])
+        persos.pop(choix-1)
+        afficher_equipe(equipe)
+    return equipe
 
 
+def recuperer_perso():
+    persos = list(db["characters"].find({}, {"_id": 0}))
+    return persos
 
 
-# main ()
-#   while true
-#       afficher menu()
-#       demander choix valide()
-#       lancer le choix()
+def afficher_selection_persos(persos):
+    for i, p in enumerate(persos, start=1):
+        print(f"{i}. Nom : {p.get('name')} | PV : {p.get('health')} | ATK : {p.get('attack')} | DEF : {p.get('defense')}")
+    return persos
 
-#afficher menu()
-#   1. lancer
-#   2
 
-# demander choix valide()
+def afficher_equipe(equipe):
+    reset_consol()
+    print("Équipe :", ", ".join(p["name"] for p in equipe))
 
-# lancer le choix()
+
+def lancer_wave(equipe):
+    nb_wave = 0
+    
+    while equipe_en_vie(equipe):
+        nb_wave += 1
+        print(nb_wave)
+        monstre = selection_monstre()
+    
+        while equipe_en_vie(equipe) and monstre_en_vie(monstre):
+            turn(monstre, equipe, nb_wave)
+        if not equipe_en_vie(equipe):
+            print("game over")
+            press_enter_to_continue("restart a game")
+
+
+def selection_monstre():
+    monstres = list(db["monstres"].find({}, {"_id": 0}))
+    return random.choice(monstres)
+
+
+def turn(monstre, equipe, nb_wave):
+    
+    print(f"wave : {nb_wave}")
+    affichage_etat_du_tour(monstre, equipe, nb_wave)
+    press_enter_to_continue("press enter to attack")
+
+    attack_tour(equipe, monstre)
+    
+    affichage_etat_du_tour(monstre, equipe, nb_wave)
+
+
+def affichage_etat_du_tour(monstre, equipe, nb_wave):
+    reset_consol()
+    print(f'wave : {nb_wave}')
+
+    afficher_monstre(monstre)
+    afficher_stats_equipe(equipe)
+
+
+def afficher_stats_equipe(equipe):
+    print("Equipe : ")
+    for membre in equipe:
+        print(f"  {membre['name']} | PV : {membre['health']} | ATK : {membre['attack']} | DEF : {membre['defense']}")
+
+
+def afficher_monstre(monstre):
+    print(f"Monstre : {monstre['name']} | PV : {monstre['health']} | ATK : {monstre['attack']} | DEF : {monstre['defense']}")
+
+
+def attack_tour(equipe, monstre):
+    attack_perso(equipe, monstre)
+    attack_monstre(monstre, equipe)
+
+
+def attack_perso(equipe, monstre):
+
+    affichage_selection_attack(equipe)
+    choix = demander_choix_valide(1,3)
+    perso = equipe[choix - 1]
+
+    degats = perso['attack']
+    monstre['health'] = monstre['health']-degats
+
+
+def affichage_selection_attack(equipe):
+    for i, membre in enumerate(equipe, start=1):
+        print(f"{i}. {membre['name']} | PV : {membre['health']} | ATK : {membre['attack']} | DEF : {membre['defense']}")
+
+
+def attack_monstre(monstre, equipe):
+    perso_vivant = perso_en_vie(equipe)
+    target  = select_target(perso_vivant)
+
+    degats = monstre['attack']
+    target['health'] = target['health']-degats
+
+
+def select_target(equipe):
+    return random.choice(equipe)
+
+
+def monstre_en_vie(monstre):
+    if entiter_en_vie(monstre):
+        return True
+    return False
+
+
+def perso_en_vie(equipe):
+    perso_vivant = []
+    for membre in equipe:
+        if entiter_en_vie(membre):
+            perso_vivant.append(membre)
+    return perso_vivant
+
+
+def equipe_en_vie(equipe):
+    for membre in equipe:
+        if entiter_en_vie(membre):
+            return True
+    return False
+
+
+def entiter_en_vie(antiter):
+    if antiter['health'] > 0:
+        return True
+    else:
+        return False
+
+
+def press_enter_to_continue(texte):
+    input(texte)
+
+
+def classement():
+    print('classement')
+
+
+def quitter():
+    quit()
+
+
+main()
