@@ -103,3 +103,21 @@
     ## demande des choix
 
 # lancer le jeux
+
+
+
+
+
+# main ()
+#   while true
+#       afficher menu()
+#       demander choix valide()
+#       lancer le choix()
+
+#afficher menu()
+#   1. lancer
+#   2
+
+# demander choix valide()
+
+# lancer le choix()
