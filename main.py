@@ -25,7 +25,7 @@ def afficher_menu():
 
 def demander_choix_valide(min,max):
     while True:
-        choix = input("choise : ")
+        choix = input("choice : ")
         
         if verif_choix(choix,min,max) == True:
             return (int(choix))
@@ -58,13 +58,13 @@ def lancer_choix(choix):
 
 def lancer_partie():
     equipe = creer_equipe()
-    Name = input("pseudo : ")
+    name = input("pseudo : ")
+    reset_consol()
     while equipe_en_vie(equipe):
-        lancer_wave(equipe)
+        lancer_wave(equipe, name)
 
 
 def creer_equipe():
-    print()
     equipe = []
     persos = recuperer_perso()
     
@@ -74,6 +74,7 @@ def creer_equipe():
         equipe.append(persos[choix - 1])
         persos.pop(choix-1)
         afficher_equipe(equipe)
+    reset_consol()
     return equipe
 
 
@@ -93,16 +94,15 @@ def afficher_equipe(equipe):
     print("Équipe :", ", ".join(p["name"] for p in equipe))
 
 
-def lancer_wave(equipe):
+def lancer_wave(equipe, name):
     nb_wave = 0
     
     while equipe_en_vie(equipe):
         nb_wave += 1
-        print(nb_wave)
         monstre = selection_monstre()
     
         while equipe_en_vie(equipe) and monstre_en_vie(monstre):
-            turn(monstre, equipe, nb_wave)
+            turn(monstre, equipe, nb_wave, name)
         if not equipe_en_vie(equipe):
             print("game over")
             press_enter_to_continue("restart a game")
@@ -113,30 +113,33 @@ def selection_monstre():
     return random.choice(monstres)
 
 
-def turn(monstre, equipe, nb_wave):
-    
-    print(f"wave : {nb_wave}")
-    affichage_etat_du_tour(monstre, equipe, nb_wave)
+def turn(monstre, equipe, nb_wave, name):
+    affichage_etat_du_tour(monstre, equipe, nb_wave, name)
     press_enter_to_continue("press enter to attack")
+    reset_consol()
 
     attack_tour(equipe, monstre)
-    
-    affichage_etat_du_tour(monstre, equipe, nb_wave)
 
 
-def affichage_etat_du_tour(monstre, equipe, nb_wave):
+
+def affichage_etat_du_tour(monstre, equipe, nb_wave, name):
     reset_consol()
+    print(f'pseudo : {name}')
+    print()
     print(f'wave : {nb_wave}')
+    print()
 
     afficher_monstre(monstre)
     afficher_stats_equipe(equipe)
 
 
 def afficher_stats_equipe(equipe):
+    print()
     print("Equipe : ")
+    print()
     for membre in equipe:
-        print(f"  {membre['name']} | PV : {membre['health']} | ATK : {membre['attack']} | DEF : {membre['defense']}")
-
+        print(f"{membre['name']} | PV : {membre['health']} | ATK : {membre['attack']} | DEF : {membre['defense']}")
+    print()
 
 def afficher_monstre(monstre):
     print(f"Monstre : {monstre['name']} | PV : {monstre['health']} | ATK : {monstre['attack']} | DEF : {monstre['defense']}")
@@ -148,13 +151,16 @@ def attack_tour(equipe, monstre):
 
 
 def attack_perso(equipe, monstre):
-
+    reset_consol()
+    afficher_monstre(monstre)
+    print()
     affichage_selection_attack(equipe)
     choix = demander_choix_valide(1,3)
     perso = equipe[choix - 1]
 
     degats = perso['attack']
     monstre['health'] = monstre['health']-degats
+    reset_consol()
 
 
 def affichage_selection_attack(equipe):
