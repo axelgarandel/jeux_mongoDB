@@ -100,7 +100,6 @@ def lancer_wave(equipe, name):
     while equipe_en_vie(equipe):
         nb_wave += 1
         monstre = selection_monstre()
-    
         while equipe_en_vie(equipe) and monstre_en_vie(monstre):
             turn(monstre, equipe, nb_wave, name)
         if not equipe_en_vie(equipe):
@@ -164,8 +163,10 @@ def attack_perso(equipe, monstre):
 
 
 def affichage_selection_attack(equipe):
-    for i, membre in enumerate(equipe, start=1):
+    vivants = perso_en_vie(equipe)
+    for i, membre in enumerate(vivants, start=1):
         print(f"{i}. {membre['name']} | PV : {membre['health']} | ATK : {membre['attack']} | DEF : {membre['defense']}")
+    return vivants
 
 
 def attack_monstre(monstre, equipe):
@@ -201,8 +202,8 @@ def equipe_en_vie(equipe):
     return False
 
 
-def entiter_en_vie(antiter):
-    if antiter['health'] > 0:
+def entiter_en_vie(entiter):
+    if entiter['health'] > 0:
         return True
     else:
         return False
