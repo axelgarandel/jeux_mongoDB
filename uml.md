@@ -36,7 +36,7 @@ classDiagram
         +GetDifficulty() int
     }
 
-    class Player {
+#    class Player {
         +String name
         +int score
         +List~Character~ team
@@ -48,7 +48,7 @@ classDiagram
         +UseItem(item: Item)
     }
 
-    class Entity {
+#    class Entity {
         <<abstract>>
         +String name
         +int hp
@@ -62,13 +62,13 @@ classDiagram
         +PlayTurn()*
     }
 
-    class Enemy {
+#    class Enemy {
         +List~Item~ dropables
         +DropLoot() List~Item~
         +PlayTurn() «override»
     }
 
-    class Character {
+#    class Character {
         +List~Equipable~ equipement
         +/attack: int
         +/defense: int
