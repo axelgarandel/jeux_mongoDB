@@ -1,4 +1,4 @@
-mermaid
+```mermaid
 classDiagram
     %% ===== Héritage =====
     Entity <|-- Enemy
@@ -22,21 +22,25 @@ classDiagram
         +MongoClient mongoClient
         +Vague vague
         +SaveGame()
-        +LoadGame()
-        +LaunchGame()
+        +LoadGame() bool
+        +LaunchGame() bool
+        +GameOver() bool
         +ShowLeaderboard()
         +Exit()
     }
 
     class Vague {
-        +int vague_actuel
+        +int vague_actuelle
         +List~Enemy~ monsters
-        +PickEnemies(vague: Vague)
-        +PlayVague()
+        +bool save_requested
+        +PickEnemies()
+        +PlayVague(player: Player) bool
         +GetDifficulty() int
+        +ToSave() List~MonsterSaveDB~
+        +FromSave(db, vague_actuelle: int, monsters: List~MonsterSaveDB~)$ Vague
     }
 
-#    class Player {
+    class Player {
         +String name
         +int score
         +List~Character~ team
@@ -48,7 +52,7 @@ classDiagram
         +UseItem(item: Item)
     }
 
-#    class Entity {
+    class Entity {
         <<abstract>>
         +String name
         +int hp
@@ -62,13 +66,13 @@ classDiagram
         +PlayTurn()*
     }
 
-#    class Enemy {
+    class Enemy {
         +List~Item~ dropables
         +DropLoot() List~Item~
         +PlayTurn() «override»
     }
 
-#    class Character {
+    class Character {
         +List~Equipable~ equipement
         +/attack: int
         +/defense: int
@@ -77,6 +81,9 @@ classDiagram
         +IsSlotAvailable(slot_name: String) bool
         +GetEquipment(slot_name: String) Equipable
         +ProjectDamage(target: Entity) int
+        +FromDTO(data: CharacterDB)$ Character
+        +FromSave(db, data: CharacterSaveDB)$ Character
+        +ToSave() CharacterSaveDB
         +PlayTurn() «override»
     }
 
@@ -99,6 +106,7 @@ classDiagram
 
     class Affichage {
         +DisplayVue(vue: Function)
+		+DemanderInput(prompt: String) String
         +ShowError(error: String)
         +create_info_box(titre: String, info: String, box_color: String, text_color: String) Panel
         +create_select_box(titre: String, items: List~Item~, index: int, box_color: String, text_color: String, hover_color: String) Panel
@@ -106,7 +114,9 @@ classDiagram
 
     class Vue {
         <<File>>
+
         +VueInventaire(inventaire: List~Item~, team: List~Character~)
+		+VueSelectionCibleObjet(objet : Item, team: List~Character~)
         +VueTourJoueur(team: List~Character~, perso: Character, ennemis: List~Enemy~)
         +VueChoixCible(team: List~Character~, perso: Character, ennemis: List~Enemy~)
         +VueInfoTour(team: List~Character~, event: String, ennemis: List~Enemy~)
@@ -117,3 +127,4 @@ classDiagram
         +VueChargerSauvegarde()
         +VueQuitter()
     }
+```

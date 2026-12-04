@@ -1,37 +1,36 @@
 from typing import List
 from rich.panel import Panel
 from rich.columns import Columns
-from rich.table import Table
+from rich.layout import Layout
 from typing import Callable
-from classes.affichage import Affichage
-from model import SaveDB, ScoreDB
+from affichage import Affichage
 
 
-OPTIONS_TOUR = ["Attaquer", "Utiliser un objet", "Passer"]
+OPTIONS_TOUR = ["Attaquer", "Utiliser un objet", "Passer", "Sauvegarder et quitter"]
 OPTIONS_ECRAN_TITRE = ["Nouvelle Partie",
                        "Charger Partie", "Leaderboard", "Quitter"]
 OPTIONS_GAME_OVER = ["Retour à l'écran titre", "Quitter"]
-OPTIONS_FIN_VAGUE = ["Continuer", "Sauvegarder et quitter"]
 
 
-def create_columns(cols) -> Table:
-	# Contrairement à Layout, une grille ne prend que la hauteur de ses boîtes.
-	grid = Table.grid(expand=True)
+def create_columns(cols) -> Layout:
+	layout = Layout()
 
 	# Ratios selon le nombre de colonnes (1, 2 ou 3)
 	ratios = {1: [1], 2: [1, 1], 3: [2, 3, 2]}[len(cols)]
 
-	for ratio in ratios:
-		grid.add_column(ratio=ratio)
-	grid.add_row(*cols)
+	layout.split_row(
+		*[Layout(name=f"col{i}", ratio=r) for i, r in enumerate(ratios)]
+	)
+	# Assigner les colonnes aux différentes sections
+	for i, col in enumerate(cols):
+		layout[f"col{i}"].update(col)
 
-	return grid
+	return layout
 
 
 def details_objet(objet) -> str:
 	lignes = [
 		objet.name,
-		objet.description,
 		f"Type : {objet.item_type}",
 		f"Rareté : {objet.rarity}",
 	]
@@ -41,7 +40,8 @@ def details_objet(objet) -> str:
 
 
 def details_sauvegarde(sauvegarde) -> str:
-	lignes = [f"Joueur : {sauvegarde.player_name}", f"Score : {sauvegarde.score}"]
+	lignes = [f"Joueur : {sauvegarde.player_name}", f"Score : {sauvegarde.score}",
+	          f"Vague : {sauvegarde.vague_actuelle}"]
 	lignes += ["", "Équipe"]
 	lignes += [f"{perso.name} - PV {perso.hp}" for perso in sauvegarde.equipe]
 	lignes += ["", "Monstres"]
@@ -216,32 +216,6 @@ def VueInfoTour(team: List, event: str, ennemis: List) -> Callable:
         ])
 
     return inner_VueInfoTour
-
-
-def VueFinVague(team: List, numero: int) -> Callable:
-	def inner_VueFinVague(index: int):
-		team_box = Affichage.create_info_box(
-			titre="Équipe",
-			info="\n".join(str(member) for member in team),
-			box_color="blue",
-			text_color="white"
-		)
-
-		selected_box = Affichage.create_select_box(
-			titre=f"Vague {numero} terminée",
-			items=OPTIONS_FIN_VAGUE,
-			index=index,
-			box_color="magenta",
-			text_color="white",
-			hover_color="yellow"
-		)
-
-		return create_columns([
-			team_box,
-			selected_box
-		])
-
-	return inner_VueFinVague
 
 
 def VueSelectionEquipe(team: List, listSelection: List) -> Callable:
